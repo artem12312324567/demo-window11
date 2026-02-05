@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows Security</title>
+
+<style>
+body {
+  margin:0;
+  height:100vh;
+  background:#050505;
+  font-family:"Segoe UI",Arial,sans-serif;
+  color:#fff;
+  overflow:hidden;
+}
+.overlay {
+  position:fixed; inset:0;
+  background:linear-gradient(135deg,#0b3c5d,#021c2d);
+  display:flex; align-items:center; justify-content:center;
+}
+.window {
+  width:92%; max-width:720px;
+  background:#111;
+  border-radius:8px;
+  box-shadow:0 0 60px rgba(0,0,0,.9);
+  padding:20px;
+  animation:pop .4s ease;
+}
+@keyframes pop {from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.title {font-size:18px;font-weight:700;color:#ff4c4c}
+.content {font-size:14px;line-height:1.6;margin-top:8px}
+.virus-note {
+  margin-top:10px; padding:10px;
+  background:#1b1b1b; border-left:4px solid #ff5252;
+  min-height:110px; white-space:pre-wrap;
+}
+.files {
+  margin-top:10px;
+  background:#0e0e0e; padding:8px;
+  font-family:Consolas,monospace;
+  font-size:13px; max-height:120px; overflow:auto;
+}
+.progress {margin-top:10px;height:10px;background:#222;border-radius:6px;overflow:hidden}
+.bar {height:100%;width:0;background:linear-gradient(90deg,#ff9800,#f44336);animation:scan 6s infinite}
+@keyframes scan {0%{width:0}70%{width:100%}100%{width:100%}}
+.timer {margin-top:12px;font-size:16px;color:#ff5252;font-weight:700}
+.buttons {margin-top:15px;text-align:right}
+button {
+  padding:8px 16px;border:0;border-radius:4px;
+  font-weight:700;cursor:pointer;margin-left:8px
+}
+.ok{background:#4caf50;color:#000}
+.cancel{background:#f44336;color:#000}
+.lang {float:right;font-size:12px;cursor:pointer;color:#9ecbff}
+
+.bsod {
+  display:none; position:fixed; inset:0;
+  background:#0078d7; color:#fff;
+  font-family:Consolas,monospace;
+  padding:60px;
+}
+</style>
+</head>
+
+<body>
+
+<script>
+/* 🔐 КЛЮЧ */
+const SECRET_KEY="K7x9Qp42";
+const p=new URLSearchParams(location.search);
+if(p.get("key")!==SECRET_KEY){
+  document.body.innerHTML="<h1 style='text-align:center;margin-top:25%'>⛔ ACCESS DENIED</h1>";
+}
+</script>
+
+<div class="overlay">
+<div class="window">
+  <div class="title">
+    ⚠ Windows Security Alert
+    <span class="lang" onclick="toggleLang()">RU / EN</span>
+  </div>
+
+  <div id="mainText" class="content"></div>
+  <div id="virusText" class="virus-note"></div>
+
+  <div class="files" id="files"></div>
+
+  <div class="progress"><div class="bar"></div></div>
+
+  <div class="timer">
+    <span id="timerText">Самоуничтожение системы через:</span>
+    <span id="time">12</span> сек.
+  </div>
+
+  <div class="buttons">
+    <button class="ok" onclick="safe()">Удалить вирус</button>
+    <button class="cancel" onclick="panic()">Игнорировать</button>
+  </div>
+</div>
+</div>
+
+<div id="bsod" class="bsod">
+:(<br><br>
+Your PC ran into a problem and needs to restart.<br>
+Stop code: ALBANIAN_VIRUS_DEMO
+</div>
+
+<audio id="beep" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+/* 🌍 ЯЗЫК */
+let RU=true;
+function toggleLang(){
+  RU=!RU; initText();
+}
+function initText(){
+  document.getElementById("mainText").innerHTML=RU?
+   "Обнаружен вирус <b>Albanian.Win32.Demo</b><br>Уровень угрозы: <b>КРИТИЧЕСКИЙ</b><br><br>Сообщение угрозы:":
+   "Virus detected <b>Albanian.Win32.Demo</b><br>Threat level: <b>CRITICAL</b><br><br>Threat message:";
+  document.getElementById("timerText").textContent=RU?
+   "Самоуничтожение системы через:":
+   "System failure in:";
+}
+
+/* ⌨️ ТЕКСТ ВИРУСА */
+const virusRU=`Здравствуйте, я — Албанский компьютерный вирус.
+
+Но из-за плохого развития технологий в моей стране
+я не могу навредить вашему компьютеру.
+
+Пожалуйста, удалите важные файлы сами
+и отправьте меня своим друзьям.
+
+Спасибо!`;
+const virusEN=`Hello, I am the Albanian computer virus.
+
+Due to poor technology in my country
+I am unable to harm your computer.
+
+Please delete your files manually
+and send me to your friends.
+
+Thank you!`;
+
+function typeText(){
+  const box=document.getElementById("virusText");
+  box.textContent="";
+  const t=(RU?virusRU:virusEN);
+  let i=0;
+  const iv=setInterval(()=>{
+    box.textContent+=t[i++]||"";
+    if(i>=t.length)clearInterval(iv);
+  },25);
+}
+
+/* 📂 ФАЙЛЫ */
+const files=[
+"C:\\Windows\\system32.dll",
+"D:\\Photos\\family.jpg",
+"C:\\Users\\User\\Documents\\passwords.txt",
+"D:\\Games\\save.dat"
+];
+let f=0;
+const filesBox=document.getElementById("files");
+const fileScan=setInterval(()=>{
+  if(f<files.length){
+    filesBox.innerHTML+="[INFECTED] "+files[f++]+"<br>";
+  } else clearInterval(fileScan);
+},600);
+
+/* ⏳ ТАЙМЕР + ЗВУК */
+let t=12;
+const el=document.getElementById("time");
+const beep=document.getElementById("beep");
+const cd=setInterval(()=>{
+  t--; el.textContent=t; beep.play();
+  if(t<=0){
+    clearInterval(cd);
+    document.querySelector(".overlay").style.display="none";
+    document.getElementById("bsod").style.display="block";
+  }
+},1000);
+
+/* 🎮 КНОПКИ */
+function safe(){ alert("😄 Это демо. Вирус сбежал."); clearInterval(cd); }
+function panic(){ alert("❌ Паника не помогает."); }
+
+/* 🖥 FULLSCREEN */
+document.body.addEventListener("click",()=>{
+  if(document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(()=>{});
+  }
+},{once:true});
+
+/* 🚫 Esc / F11 (мягко) */
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"||e.key==="F11"){
+    alert("⚠ Завершение сканирования запрещено");
+    e.preventDefault();
+  }
+});
+
+initText();
+typeText();
+</script>
+
+</body>
+</html>
